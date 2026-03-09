@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>测测你是什么猫头鹰</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card-bg: #181c30;
+      --accent: #f5c96b;
+      --accent-soft: rgba(245, 201, 107, 0.1);
+      --text: #f5f5fa;
+      --muted: #9ea3c0;
+      --danger: #ff6b81;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #20264a, #050713);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 880px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.02), rgba(0,0,0,0.7));
+      border-radius: 24px;
+      box-shadow:
+        0 18px 60px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.03);
+      padding: 28px 22px 26px;
+      backdrop-filter: blur(18px);
+    }
+    @media (min-width: 768px) {
+      .app { padding: 32px 40px 32px; }
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .title-block {
+      flex: 1;
+      min-width: 220px;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-badge {
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(245, 201, 107, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .moon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff9e8, #f5c96b 45%, transparent 60%);
+      box-shadow:
+        0 0 40px rgba(245, 201, 107, 0.45),
+        0 0 0 1px rgba(245, 201, 107, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .moon::after {
+      content: "";
+      position: absolute;
+      top: 32%;
+      left: 62%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.25);
+      filter: blur(1px);
+    }
+
+    .progress {
+      margin-bottom: 18px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f5c96b, #ff9f6b);
+      width: 0%;
+      transition: width 0.3s ease-out;
+    }
+
+    .question-card {
+      background: rgba(7, 9, 24, 0.9);
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.6);
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) {
+      .question-card { padding: 22px 20px 20px; }
+    }
+    .question-header {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .pill {
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(245, 201, 107, 0.12);
+      border: 1px solid rgba(245, 201, 107, 0.45);
+      color: var(--accent);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .question-text {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .option {
+      position: relative;
+    }
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .option-label {
+      display: block;
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: rgba(25, 30, 55, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.5;
+      transition: all 0.16s ease-out;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .option-label span.key {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 18px;
+    }
+    .option-label span.text {
+      flex: 1;
+    }
+    .option-label:hover {
+      border-color: rgba(245, 201, 107, 0.6);
+      background: radial-gradient(circle at top left, rgba(245, 201, 107, 0.14), rgba(22, 25, 46, 0.95));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+    .option input:checked + .option-label {
+      border-color: var(--accent);
+      box-shadow:
+        0 0 0 1px rgba(245, 201, 107, 0.7),
+        0 8px 26px rgba(245, 201, 107, 0.3);
+      background: radial-gradient(circle at top left, rgba(245, 201, 107, 0.2), rgba(16, 20, 46, 0.98));
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .btn {
+      border-radius: 999px;
+      padding: 10px 20px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease-out;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #f5c96b, #ff9f6b);
+      color: #2a1905;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+      filter: brightness(1.02);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding-inline: 14px;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(245, 201, 107, 0.65);
+      color: var(--accent);
+      background: rgba(245, 201, 107, 0.06);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .error {
+      font-size: 13px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    .result-card {
+      margin-top: 14px;
+      background: radial-gradient(circle at top, rgba(245, 201, 107, 0.18), rgba(5, 7, 18, 0.95));
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      border: 1px solid rgba(245, 201, 107, 0.5);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .result-card { padding: 22px 20px 20px; }
+    }
+    .result-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .owl-visual {
+      flex: 0 0 180px;
+      max-width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .owl-visual img {
+      display: block;
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      filter: contrast(1.05) saturate(1.05);
+    }
+    .owl-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(5, 8, 20, 0.82);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      border: 1px solid rgba(245, 201, 107, 0.7);
+      backdrop-filter: blur(6px);
+    }
+    .result-body {
+      flex: 1;
+      min-width: 220px;
+    }
+    .result-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .result-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      background: rgba(11, 17, 40, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+    }
+    .badge strong {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .result-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin: 12px 0 5px;
+    }
+    .result-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #e7e8ff;
+    }
+    .result-text + .result-text {
+      margin-top: 4px;
+    }
+
+    .footer {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-block">
+        <div class="title">
+          猫头鹰人格测试
+          <span class="title-badge">10 问 · 4 种类型</span>
+        </div>
+        <div class="subtitle">
+          通过 10 个日常情境，看看你的处事风格，匹配出最贴近你的那一只猫头鹰。  
+          答题时请选出<span style="color:#f5c96b;">最贴近真实自己的选项</span>，而不是“理想中的自己”。
+        </div>
+      </div>
+      <div class="moon" aria-hidden="true"></div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-top">
+        <span id="progressLabel">第 1 / 10 题</span>
+        <span id="answeredCount" class="hint">已作答 0 / 10</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <form id="quizForm">
+      <!-- 题目容器，会用 JS 填充 -->
+      <div id="questionsContainer"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="resetBtn">
+          重新开始
+        </button>
+        <div>
+          <span id="errorMessage" class="error" style="display:none;"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          查看猫头鹰人格
+        </button>
+      </div>
+      <div class="hint">
+        小提示：没有“好坏”选项，只有更像你或更不像你。跟着第一直觉就好。
+      </div>
+    </form>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-layout">
+        <div class="owl-visual">
+          <img id="owlImage" src="" alt="猫头鹰示意图">
+          <div class="owl-tag" id="owlLatin"></div>
+        </div>
+        <div class="result-body">
+          <div class="result-title" id="owlName"></div>
+          <div class="result-subtitle" id="owlTitle"></div>
+
+          <div class="badge-row">
+            <div class="badge"><strong>核心气质</strong><span id="traitCore"></span></div>
+            <div class="badge"><strong>处事风格</strong><span id="traitStyle"></span></div>
+            <div class="badge"><strong>能量来源</strong><span id="traitEnergy"></span></div>
+          </div>
+
+          <div class="result-section-title">这只猫头鹰的真实样子</div>
+          <p class="result-text" id="owlDesc"></p>
+
+          <div class="result-section-title">对应你的人格画像</div>
+          <p class="result-text" id="personalityDesc"></p>
+          <p class="result-text" id="growthDesc"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>本测试仅供娱乐与自我觉察，不做专业心理评估。</span>
+      <span>你可以自由修改题目和结果文案以适配自己的项目。</span>
+    </div>
+  </div>
+
+  <script>
+    // 四种猫头鹰人格类型的配置
+    const owlTypes = {
+      S: { // 雪鸮：冷静理性策划者
+        id: "S",
+        name: "雪鸮（冷静策划者）",
+        latin: "Bubo scandiacus",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Snowy_Owl_%28Bubo_scandiacus%29_RWD3.jpg/640px-Snowy_Owl_%28Bubo_scandiacus%29_RWD3.jpg",
+        title: "洞察全局、擅长规划的“雪夜智者”",
+        traitCore: "理性 · 稳重 · 远见",
+        traitStyle: "先想清楚，再出手；喜欢有结构、有计划的推进方式。",
+        traitEnergy: "独处思考、安静环境能帮你充电。",
+        owlDesc:
+          "真正的雪鸮生活在高纬度的雪原地带，环境寒冷而多变，它必须保持高度警觉，又不能把精力浪费在无谓的行动上。因此，它善于\n" +
+          "在远处静静观察，判断猎物的动向，再在恰当的时机飞出，一击即中。它的羽色融入雪地，不急不躁，却掌握着主动权。",
+        personalityDesc:
+          "在人格上，你像一只雪鸮：偏理性、重视信息与逻辑，做决定前会先评估风险和可行性。你不喜欢被情绪裹挟，更希望事情“有据可依”。\n" +
+          "在团队里，你常常是那个帮大家看清全局、提出长远规划的人。",
+        growthDesc:
+          "对你来说的提醒是：偶尔允许自己“先行动再微调”，在安全范围内多尝试和试错，别把自己困在过度分析中。适当地表达情绪、寻求支持，\n" +
+          "也会让你比雪夜更温暖。"
+      },
+      C: { // 仓鸮：共情直觉型
+        id: "C",
+        name: "仓鸮（直觉共情者）",
+        latin: "Tyto alba",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Tyto_alba_closeup.jpg/640px-Tyto_alba_closeup.jpg",
+        title: "敏锐又温柔的“夜色倾听者”",
+        traitCore: "共情 · 敏感 · 直觉",
+        traitStyle: "先感受氛围，再做决定；重视人与人之间的感受与连结。",
+        traitEnergy: "来自深度对话、美好关系和被理解的感觉。",
+        owlDesc:
+          "仓鸮以“心形脸盘”闻名，听觉极其敏锐，能在夜色中捕捉到极细微的声音差异。它善于在黑暗里分辨方向、寻找安全的栖身之所。\n" +
+          "和许多猫头鹰相比，仓鸮更常出现在人类聚居地附近，仿佛天然就善于在复杂环境中读取情绪与气氛。",
+        personalityDesc:
+          "你像一只仓鸮，对他人的情绪和氛围极敏感。你会下意识照顾别人的感受，很难对身边人的痛苦“无动于衷”。你做决定时常依赖直觉：\n" +
+          "那种对“对不对劲”的本能判断常常是准确的。你适合做连接人与人的角色，是关系中的润滑剂。",
+        growthDesc:
+          "提醒是：在照顾别人的同时，也别忘了照顾自己。适当地说“不”、清晰表达界限，会让你的温柔更有力量。练习在感受和事实之间来回穿梭，\n" +
+          "既相信直觉，也给自己一些客观依据。"
+      },
+      D: { // 雕鸮：行动执行型
+        id: "D",
+        name: "雕鸮（果断执行者）",
+        latin: "Bubo bubo",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Bubo_bubo_winter_1_cropped.jpg/640px-Bubo_bubo_winter_1_cropped.jpg",
+        title: "力量十足的“山林统筹者”",
+        traitCore: "果断 · 行动力 · 目标导向",
+        traitStyle: "先定目标，再排路径；更在乎结果是否达成。",
+        traitEnergy: "来自挑战、突破、把难事搞定的成就感。",
+        owlDesc:
+          "雕鸮是体型最大的猫头鹰之一，分布广、适应力强。它们占据制高点巡视领地，一旦锁定目标，便会迅猛出击，不轻易放弃。\n" +
+          "在复杂地形中，雕鸮依靠强大的力量与敏捷，成为食物链顶端的猎手之一。",
+        personalityDesc:
+          "你像一只雕鸮，目标感很强，不太喜欢“空谈”，更喜欢把事情落到实处。面对挑战，你往往会下意识地站出来扛责任或者主导方向。\n" +
+          "你在压力之下往往反而更清醒，擅长在关键时刻做出决断。",
+        growthDesc:
+          "提醒是：别让“效率”完全压倒“感受”。适当放慢一点节奏，询问团队或身边人的想法，会让你既快又稳。练习把失败看成迭代的一部分，\n" +
+          "而不是对自我的否定，也能让你走得更长远。"
+      },
+      X: { // 小鸮：灵活创意型
+        id: "X",
+        name: "小鸮（灵动创作者）",
+        latin: "Athene noctua",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Athene_noctua_%28cropped%29.jpg/640px-Athene_noctua_%28cropped%29.jpg",
+        title: "好奇又机灵的“灵感收集者”",
+        traitCore: "好奇 · 灵活 · 创意",
+        traitStyle: "喜欢尝新、随机应变，在变化中找到机会。",
+        traitEnergy: "来自新鲜体验、多元兴趣和自由探索。",
+        owlDesc:
+          "小鸮体型不大，却异常机敏。它们常栖息在村落、农田边缘，对环境变化十分敏锐，会利用各种缝隙和结构作为栖息地。\n" +
+          "小鸮的活动方式灵活多变，很少被单一模式束缚，是“适应力”的代表。",
+        personalityDesc:
+          "你像一只小鸮，好奇心驱动你去看世界、学新东西。你不太喜欢一成不变，面对突发状况时反而能快速想出替代方案。\n" +
+          "在团队里，你常常是点子王，也是连接不同领域知识的那个人。",
+        growthDesc:
+          "提醒是：保留好奇的同时，也要给自己一些“收尾”的框架。适当做计划、给项目设定一个“停下来的节点”，\n" +
+          "会让你的创意真正落地，而不只是停留在脑海或笔记里。"
+      }
+    };
+
+    // 题目配置：每个选项的 typeOneOf 决定给哪一种猫头鹰加分
+    const questions = [
+      {
+        id: 1,
+        text: "周末本来计划自己安静待着，临时有人约你出去聚会，你更可能会？",
+        options: [
+          { key: "A", text: "婉拒，对方重要也会改约时间，我需要自己的节奏。", typeOneOf: "S" },
+          { key: "B", text: "看对方最近情绪如何，如果他/她很需要我，我会尽量赴约。", typeOneOf: "C" },
+          { key: "C", text: "迅速评估利弊：有合作/资源人脉就去，没有就继续自己的安排。", typeOneOf: "D" },
+          { key: "D", text: "先答应再说，临时的灵感和邂逅往往最有趣。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 2,
+        text: "面对一个全新的机会（比如工作/项目），你做决定时最看重？",
+        options: [
+          { key: "A", text: "信息是否充分、风险是否可控，有没有清晰路径。", typeOneOf: "S" },
+          { key: "B", text: "这件事和我在乎的人、价值观是否契合，感觉对不对。", typeOneOf: "C" },
+          { key: "C", text: "成长空间、影响力和结果，能不能帮我走向更大的舞台。", typeOneOf: "D" },
+          { key: "D", text: "新鲜感和自由度，大不了做一阵不喜欢再调整。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 3,
+        text: "团队里出现分歧，你通常会自然地担当哪种角色？",
+        options: [
+          { key: "A", text: "整理信息和逻辑，帮大家把问题拆清楚。", typeOneOf: "S" },
+          { key: "B", text: "倾听每个人的情绪，让大家都觉得被理解。", typeOneOf: "C" },
+          { key: "C", text: "拍板和定方案，推动大家往前走。", typeOneOf: "D" },
+          { key: "D", text: "提出新角度或奇怪点子，打破僵局。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 4,
+        text: "临近截止日期，你还剩下一大块工作没完成，此时你最典型的反应是？",
+        options: [
+          { key: "A", text: "快速拆分任务、排优先级，冷静执行到最后一刻。", typeOneOf: "S" },
+          { key: "B", text: "会有点焦虑，会找信任的人倾诉、一起想办法。", typeOneOf: "C" },
+          { key: "C", text: "肾上腺素飙升，反而进入高效冲刺状态。", typeOneOf: "D" },
+          { key: "D", text: "脑中突然冒出各种创意点，边做边优化，很刺激。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 5,
+        text: "当你必须在陌生环境中独自待上一阵子，你会？",
+        options: [
+          { key: "A", text: "迅速熟悉规则和路线，把环境“吃透”后才放心。", typeOneOf: "S" },
+          { key: "B", text: "观察这里的人，看他们的互动和气氛，慢慢找归属感。", typeOneOf: "C" },
+          { key: "C", text: "主动打听关键资源/关键人物，尽快建立自己的“地盘”。", typeOneOf: "D" },
+          { key: "D", text: "把这里当一场探险，尝试各种新鲜的小体验。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 6,
+        text: "朋友向你倾诉一件烦心事，你最常见的回应方式是？",
+        options: [
+          { key: "A", text: "先问情况细节，再帮他/她分析利弊和可行方案。", typeOneOf: "S" },
+          { key: "B", text: "先陪在情绪里：安慰、共情，让他/她感到被抱住。", typeOneOf: "C" },
+          { key: "C", text: "帮他/她设置目标和行动步骤，必要时直接帮忙出面解决。", typeOneOf: "D" },
+          { key: "D", text: "用幽默或者故事转移情绪，顺便一起脑暴各种可能性。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 7,
+        text: "你更向往哪种工作/生活节奏？",
+        options: [
+          { key: "A", text: "相对稳定、有计划、有可预期的提升路径。", typeOneOf: "S" },
+          { key: "B", text: "有温度的小团队，大家彼此熟悉、互相支持。", typeOneOf: "C" },
+          { key: "C", text: "挑战多、节奏快、能不断打怪升级。", typeOneOf: "D" },
+          { key: "D", text: "自由度高，可以随时尝试新的方向或副业。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 8,
+        text: "当你意识到自己做错了决定或走错了路，你的第一反应是？",
+        options: [
+          { key: "A", text: "复盘：哪里信息不足？下次怎么避免？", typeOneOf: "S" },
+          { key: "B", text: "自责一阵，但也会思考是不是对自己太苛刻了。", typeOneOf: "C" },
+          { key: "C", text: "立刻纠偏，想办法把损失降到最低，然后继续往前走。", typeOneOf: "D" },
+          { key: "D", text: "接受这是故事的一部分，把它变成以后可以讲的经历。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 9,
+        text: "你做事时最怕遇到哪种状态？",
+        options: [
+          { key: "A", text: "逻辑混乱、信息不清、标准反复变化。", typeOneOf: "S" },
+          { key: "B", text: "人情冷漠、只谈利益、不在乎感受。", typeOneOf: "C" },
+          { key: "C", text: "优柔寡断、谁都不敢拍板、效率极低。", typeOneOf: "D" },
+          { key: "D", text: "过于僵化、一切都被规定死、没有发挥空间。", typeOneOf: "X" }
+        ]
+      },
+      {
+        id: 10,
+        text: "如果用一句话概括你理想中的自己，你更接近哪句？",
+        options: [
+          { key: "A", text: "在复杂世界里保持清醒，做自己的人生策划师。", typeOneOf: "S" },
+          { key: "B", text: "既懂世界的锋利，也守住内心的温柔与善意。", typeOneOf: "C" },
+          { key: "C", text: "遇事不退缩，敢想敢做，把想法变成现实。", typeOneOf: "D" },
+          { key: "D", text: "永远充满好奇，不被定义，活出独特而有趣的一生。", typeOneOf: "X" }
+        ]
+      }
+    ];
+
+    const totalQuestions = questions.length;
+
+    const container = document.getElementById("questionsContainer");
+    const form = document.getElementById("quizForm");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const answeredCountEl = document.getElementById("answeredCount");
+    const errorMessage = document.getElementById("errorMessage");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const resultCard = document.getElementById("resultCard");
+    const owlImage = document.getElementById("owlImage");
+    const owlLatin = document.getElementById("owlLatin");
+    const owlName = document.getElementById("owlName");
+    const owlTitle = document.getElementById("owlTitle");
+    const traitCore = document.getElementById("traitCore");
+    const traitStyle = document.getElementById("traitStyle");
+    const traitEnergy = document.getElementById("traitEnergy");
+    const owlDesc = document.getElementById("owlDesc");
+    const personalityDesc = document.getElementById("personalityDesc");
+    const growthDesc = document.getElementById("growthDesc");
+
+    function renderQuestions() {
+      container.innerHTML = "";
+      questions.forEach((q, index) => {
+        const qId = `q${q.id}`;
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const header = document.createElement("div");
+        header.className = "question-header";
+
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.textContent = `Q${index + 1}`;
+
+        const text = document.createElement("div");
+        text.className = "question-text";
+        text.textContent = q.text;
+
+        header.appendChild(pill);
+        header.appendChild(text);
+        card.appendChild(header);
+
+        const optionsEl = document.createElement("div");
+        optionsEl.className = "options";
+
+        q.options.forEach((opt, optIndex) => {
+          const optionId = `${qId}_opt${optIndex}`;
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "option";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = qId;
+          input.value = opt.typeOneOf;
+          input.id = optionId;
+
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.setAttribute("for", optionId);
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "key";
+          keySpan.textContent = opt.key + ".";
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "text";
+          textSpan.textContent = opt.text;
+
+          label.appendChild(keySpan);
+          label.appendChild(textSpan);
+          wrapper.appendChild(input);
+          wrapper.appendChild(label);
+
+          optionsEl.appendChild(wrapper);
+        });
+
+        card.appendChild(optionsEl);
+        container.appendChild(card);
+      });
+
+      // 更新进度条（初始）
+      updateProgress();
+      // 为所有选项绑定 change 事件更新进度
+      form.querySelectorAll("input[type=radio]").forEach((input) => {
+        input.addEventListener("change", () => {
+          errorMessage.style.display = "none";
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const answers = getAnswers();
+      const answered = answers.filter((a) => a != null).length;
+      const percent = (answered / totalQuestions) * 100;
+      progressFill.style.width = percent + "%";
+      progressLabel.textContent = `第 ${Math.max(answered || 1, 1)} / ${totalQuestions} 题`;
+      answeredCountEl.textContent = `已作答 ${answered} / ${totalQuestions}`;
+    }
+
+    function getAnswers() {
+      return questions.map((q) => {
+        const name = `q${q.id}`;
+        const checked = form.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : null;
+      });
+    }
+
+    function calculateResult() {
+      const answers = getAnswers();
+      if (answers.includes(null)) {
+        const firstUnanswered = answers.indexOf(null) + 1;
+        errorMessage.textContent = `还有题目没有作答（第 ${firstUnanswered} 题），请完成后再提交。`;
+        errorMessage.style.display = "inline";
+        return null;
+      }
+
+      const scores = { S: 0, C: 0, D: 0, X: 0 };
+      answers.forEach((t) => {
+        if (scores[t] != null) scores[t] += 1;
+      });
+
+      // 找出最高分类型（若分数相同，按 S, C, D, X 的优先顺序）
+      const typeOrder = ["S", "C", "D", "X"];
+      let bestType = typeOrder[0];
+      let bestScore = -1;
+      typeOrder.forEach((t) => {
+        if (scores[t] > bestScore) {
+          bestScore = scores[t];
+          bestType = t;
+        }
+      });
+
+      return owlTypes[bestType];
+    }
+
+    function showResult(typeConf) {
+      if (!typeConf) return;
+      owlImage.src = typeConf.image;
+      owlImage.alt = typeConf.name;
+      owlLatin.textContent = typeConf.latin;
+      owlName.textContent = typeConf.name;
+      owlTitle.textContent = typeConf.title;
+      traitCore.textContent = typeConf.traitCore;
+      traitStyle.textContent = typeConf.traitStyle;
+      traitEnergy.textContent = typeConf.traitEnergy;
+      owlDesc.textContent = typeConf.owlDesc;
+      personalityDesc.textContent = typeConf.personalityDesc;
+      growthDesc.textContent = typeConf.growthDesc;
+      resultCard.style.display = "block";
+
+      // 平滑滚动到结果区域
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetQuiz() {
+      form.reset();
+      errorMessage.style.display = "none";
+      resultCard.style.display = "none";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 初始化
+    renderQuestions();
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const result = calculateResult();
+      if (result) {
+        showResult(result);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resetQuiz();
+    });
+  </script>
+</body>
+</html>
